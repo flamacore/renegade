@@ -358,7 +358,10 @@
     const action = rule.filter.action;
     if (!action) return setHidden(element, rule.n);
     const arg = String(action.arg ?? '');
-    if (action.type === 'remove') element.remove();
+    if (action.type === 'remove') {
+      if (guarded?.wall && (element.matches(guarded.wall) || element.querySelector(guarded.wall))) wallGone = Date.now();
+      element.remove();
+    }
     else if (action.type === 'remove-attr') for (const name of arg.split('|')) element.removeAttribute(name);
     else if (action.type === 'remove-class') element.classList.remove(...arg.split('|'));
     else if (action.type === 'style') {
@@ -1230,6 +1233,7 @@
   let inAd = false;
   let mutedBefore = false;
   let wallSeen = false;
+  let wallGone = 0; // when a rule removed the dialog the pack names as the wall
 
   function guardTick() {
     let player = null;
@@ -1264,8 +1268,9 @@
       inAd = false;
       if (video) video.muted = mutedBefore;
     }
-    // A dialog that paused the video, hidden by the pack's rules: playback goes on.
-    const wall = guarded.wall ? doc.querySelector(guarded.wall) : null;
+    // A dialog that paused the video, hidden or removed by the pack's rules: playback goes on.
+    // ponytail: a removed dialog counts for 5 s, time for the site to pause the video after it.
+    const wall = (guarded.wall ? doc.querySelector(guarded.wall) : null) || Date.now() - wallGone < 5000;
     if (wall && !wallSeen && video?.paused && !ad) {
       wallSeen = true;
       video.play().catch(() => {});

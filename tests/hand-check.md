@@ -128,6 +128,7 @@ Problems found become fix pull requests (ROADMAP, Next action). Note each failur
 - [ ] **Sponsored results on search pages.** [test site] Search on Google, Bing, DuckDuckGo and Amazon: the sponsored results and carousels are gone; the organic results stay (M2, shield-core `sponsored.txt`).
 - [ ] **YouTube, ads.** [test site] Play a video with pre-roll or mid-roll ads: no ad plays; the player keeps going; a forced ad is skipped by the player guard (D31).
 - [ ] **YouTube, the dialog.** [test site] A "Experiencing interruptions?" style ad-blocker dialog does not appear (D117, PR 150).
+- [ ] **YouTube, the ad-blocker warning.** On a profile YouTube shows "Ad blockers are not allowed" to: the warning never shows, the page can be clicked and scrolled (no dark backdrop, no jump back to the top), and a video the warning paused plays on by itself (recipe v5).
 - [ ] **SponsorBlock.** [test site] On a YouTube video with known segments: a sponsor segment is skipped with a note and an Undo; the progress bar has marks; seeking into a segment plays it; "Skip" offer for the rest. Settings › Shield: skip, mark only, off each do what they say (D40).
 - [ ] **SponsorBlock network.** [network] Chromium's net log shows `/api/skipSegments/` with four hex characters only (D40).
 - [ ] **Verifier stand-in, real page.** [test site] A page that needs a blocked analytics script: the verifier gives it the stand-in with no reload, and the fix is kept. Passes on our own page; not yet on a recorded real page (M2, verifier).

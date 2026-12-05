@@ -6,7 +6,7 @@ A release's section in this file becomes its release notes.
 
 ## [Unreleased]
 
-- YouTube: when Shield hides YouTube's ad-blocker warning, it hides the dark backdrop behind it too, even after YouTube marks the warning closed; the backdrop had covered the page so nothing could be clicked (YouTube recipe version 4, also through the packs).
+- YouTube: Shield now removes YouTube's ad-blocker warning instead of only hiding it. Hidden, it stayed open for YouTube: its dark backdrop covered the page and its scroll lock kept jumping the page back to the top, so nothing could be clicked or scrolled (YouTube recipe version 5, also through the packs).
 
 ## [0.1.10] - 2026-12-05
 
