@@ -597,6 +597,31 @@ mod tests {
     }
 
     #[test]
+    fn youtube_hides_the_backdrop_of_the_dialog_it_hides() {
+        let pack: Value =
+            serde_json::from_str(include_str!("../../../packs/sites/youtube.json")).unwrap();
+        let filters = pack["filters"].as_array().unwrap().iter();
+        let filters: Vec<&str> = filters.map(|f| f.as_str().unwrap()).collect();
+        let mut set = adblock::lists::FilterSet::new(false);
+        set.add_filter_list(filters.join("\n"), Default::default());
+        let shield = Shield::new(adblock::Engine::new_with_filter_set(set), []);
+        let watch = "https://www.youtube.com/watch?v=x";
+        let own = answer(hear(&shield, watch, watch, r#"{"t":"start"}"#));
+        // A dialog hidden alone leaves its backdrop over the page: nothing can be clicked.
+        let hide = own["hide"].to_string();
+        assert!(
+            hide.contains("tp-yt-paper-dialog:has(ytd-enforcement-message-view-model)"),
+            "{own}"
+        );
+        assert!(
+            hide.contains(
+                "html:has(tp-yt-paper-dialog[opened] ytd-enforcement-message-view-model) tp-yt-iron-overlay-backdrop"
+            ),
+            "{own}"
+        );
+    }
+
+    #[test]
     fn the_heuristics_are_checked_before_a_page_gets_them() {
         let shipped = heuristics(include_str!("../../../packs/shield-core/heuristics.json"));
         let shipped = shipped.unwrap();
