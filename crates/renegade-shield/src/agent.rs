@@ -607,7 +607,8 @@ mod tests {
         let shield = Shield::new(adblock::Engine::new_with_filter_set(set), []);
         let watch = "https://www.youtube.com/watch?v=x";
         let own = answer(hear(&shield, watch, watch, r#"{"t":"start"}"#));
-        // A dialog hidden alone leaves its backdrop over the page: nothing can be clicked.
+        // A dialog hidden alone leaves its backdrop over the page: nothing can be clicked. YouTube may
+        // mark the dialog closed and still leave the backdrop, so it goes while the dialog exists.
         let hide = own["hide"].to_string();
         assert!(
             hide.contains("tp-yt-paper-dialog:has(ytd-enforcement-message-view-model)"),
@@ -615,7 +616,7 @@ mod tests {
         );
         assert!(
             hide.contains(
-                "html:has(tp-yt-paper-dialog[opened] ytd-enforcement-message-view-model) tp-yt-iron-overlay-backdrop"
+                "html:has(ytd-enforcement-message-view-model) tp-yt-iron-overlay-backdrop"
             ),
             "{own}"
         );
