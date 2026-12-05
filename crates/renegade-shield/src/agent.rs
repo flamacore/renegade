@@ -597,7 +597,7 @@ mod tests {
     }
 
     #[test]
-    fn youtube_hides_the_backdrop_of_the_dialog_it_hides() {
+    fn youtube_removes_the_ad_blocker_dialog_it_hides() {
         let pack: Value =
             serde_json::from_str(include_str!("../../../packs/sites/youtube.json")).unwrap();
         let filters = pack["filters"].as_array().unwrap().iter();
@@ -607,19 +607,21 @@ mod tests {
         let shield = Shield::new(adblock::Engine::new_with_filter_set(set), []);
         let watch = "https://www.youtube.com/watch?v=x";
         let own = answer(hear(&shield, watch, watch, r#"{"t":"start"}"#));
-        // A dialog hidden alone leaves its backdrop over the page: nothing can be clicked. YouTube may
-        // mark the dialog closed and still leave the backdrop, so it goes while the dialog exists.
+        // Hidden at once, then removed: a dialog only hidden stays open for YouTube, its backdrop
+        // over the page and its scroll lock on (nothing can be clicked or scrolled).
         let hide = own["hide"].to_string();
         assert!(
             hide.contains("tp-yt-paper-dialog:has(ytd-enforcement-message-view-model)"),
             "{own}"
         );
-        assert!(
-            hide.contains(
-                "html:has(ytd-enforcement-message-view-model) tp-yt-iron-overlay-backdrop"
-            ),
-            "{own}"
-        );
+        assert!(!hide.contains("tp-yt-iron-overlay-backdrop"), "{own}");
+        let removed = own["procedural"].as_array().unwrap().iter().any(|rule| {
+            rule["action"]["type"] == "remove"
+                && rule
+                    .to_string()
+                    .contains("ytd-enforcement-message-view-model")
+        });
+        assert!(removed, "{own}");
     }
 
     #[test]
