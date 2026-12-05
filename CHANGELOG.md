@@ -6,6 +6,8 @@ A release's section in this file becomes its release notes.
 
 ## [Unreleased]
 
+- YouTube: when Shield hides YouTube's ad-blocker warning, it hides the dark backdrop behind it too, which had covered the page so nothing could be clicked (YouTube recipe version 3, also through the packs).
+
 ## [0.1.10] - 2026-12-05
 
 - Pages that set no background of their own, such as Apple's sign-in, are white in dark mode as in other browsers, instead of dark grey with dark text (D181).

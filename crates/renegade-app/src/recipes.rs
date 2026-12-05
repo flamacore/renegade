@@ -793,13 +793,13 @@ mod tests {
         let youtube = include_str!("../../../packs/sites/youtube.json");
         assert_eq!(
             recipes.install(&store, youtube).unwrap(),
-            "pack:youtube.com:2"
+            "pack:youtube.com:3"
         );
         assert_eq!(recipes.json()[0]["origin"], "pack");
-        assert!(recipes.set_enabled(&store, "pack:youtube.com:2", false));
+        assert!(recipes.set_enabled(&store, "pack:youtube.com:3", false));
         assert_eq!(
             recipes.install(&store, youtube).unwrap(),
-            "pack:youtube.com:2"
+            "pack:youtube.com:3"
         );
         assert_eq!(recipes.json()[0]["on"], false);
         // Only a pack's recipe is installed this way.
