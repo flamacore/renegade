@@ -6,6 +6,8 @@ A release's section in this file becomes its release notes.
 
 ## [Unreleased]
 
+## [0.1.11] - 2026-12-12
+
 - YouTube: Shield now removes YouTube's ad-blocker warning instead of only hiding it. Hidden, it stayed open for YouTube: its dark backdrop covered the page and its scroll lock kept jumping the page back to the top, so nothing could be clicked or scrolled (YouTube recipe version 5, also through the packs).
 - YouTube: a video the ad-blocker warning paused plays on by itself again, now that the warning is removed, so autoplay and playlists keep going.
 
