@@ -6,6 +6,8 @@ A release's section in this file becomes its release notes.
 
 ## [Unreleased]
 
+## [0.1.13] - 2026-12-13
+
 - Full screen works with the tabs on top: the page fills the screen, where before it vanished and the tab strip stayed.
 
 ## [0.1.12] - 2026-12-13
