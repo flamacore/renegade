@@ -12,7 +12,7 @@ use std::{
     ptr::null_mut,
 };
 
-use cef::{ImplBrowser, ImplBrowserHost};
+use cef::{ImplBrowser, ImplBrowserHost, ImplBrowserView};
 use log::warn;
 use renegade_engine::{
     EngineEvent, ViewId,
@@ -81,6 +81,8 @@ thread_local! {
     /// The tab whose next context menu is not shown: a gesture was made in it.
     static NO_MENU: Cell<Option<ViewId>> = const { Cell::new(None) };
     static DRAW: RefCell<Draw> = RefCell::default();
+    /// The last mouse move was in a tab ([`left_shell`]).
+    static IN_TAB: Cell<bool> = const { Cell::new(false) };
 }
 
 /// The colour the overlay is see-through at; the trail is the accent (#ff7a1a), the label the
@@ -92,8 +94,9 @@ const TEXT: COLORREF = 0x00EE_ECEC;
 const CLASS: &str = "RenegadeGestureTrail";
 
 /// The engine's [`set_gestures`](renegade_engine::Engine::set_gestures): on the UI thread.
+/// The hook is made whatever the setup: it also tells a shell the mouse left it ([`left_shell`]).
 pub fn set(setup: GestureSetup) {
-    if setup.on && HOOK.get().is_null() {
+    if HOOK.get().is_null() {
         // SAFETY: a hook for this thread only, whose procedure lives as long as the process.
         let hook =
             unsafe { SetWindowsHookExW(WH_MOUSE, Some(hook), null_mut(), GetCurrentThreadId()) };
@@ -219,6 +222,7 @@ fn mouse(message: u32, info: &MOUSEHOOKSTRUCT, wheel: Option<u32>) -> bool {
             alt
         }
         WM_MOUSEMOVE => {
+            left_shell(info.hwnd);
             LIVE.with_borrow_mut(|live| {
                 if let Some(live) = live.as_mut().filter(|l| !l.cancelled) {
                     live.points.push(info.pt);
@@ -271,6 +275,29 @@ fn mouse(message: u32, info: &MOUSEHOOKSTRUCT, wheel: Option<u32>) -> bool {
             left
         }
         _ => false,
+    }
+}
+
+/// The mouse went straight from a shell into one of its tabs: the shell is told it left. A tab
+/// is a native window inside the shell's, so Chromium takes the move for one into a window of
+/// its own and the shell never hears it (its hover, and the tooltip, stayed on, e.g. on the
+/// sidebar's edge).
+fn left_shell(target: HWND) {
+    let shell = tab_at(target).and_then(|(view, ..)| {
+        crate::with(|s| {
+            let tab = s.tabs.iter().find(|t| t.view == view)?;
+            s.windows
+                .iter()
+                .find(|w| w.shell == tab.window)?
+                .view
+                .browser()
+        })
+        .flatten()
+    });
+    let entered = shell.is_some() && !IN_TAB.get();
+    IN_TAB.set(shell.is_some());
+    if let Some(host) = shell.filter(|_| entered).and_then(|b| b.host()) {
+        host.send_mouse_move_event(Some(&cef::MouseEvent::default()), 1);
     }
 }
 
