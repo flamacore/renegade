@@ -6,6 +6,8 @@ A release's section in this file becomes its release notes.
 
 ## [Unreleased]
 
+## [0.1.12] - 2026-12-13
+
 - The sidebar's edge no longer stays orange, with its tooltip open, after the mouse has left it for the page.
 
 ## [0.1.11] - 2026-12-12
