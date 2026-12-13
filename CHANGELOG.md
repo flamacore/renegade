@@ -6,6 +6,8 @@ A release's section in this file becomes its release notes.
 
 ## [Unreleased]
 
+- Full screen works with the tabs on top: the page fills the screen, where before it vanished and the tab strip stayed.
+
 ## [0.1.12] - 2026-12-13
 
 - The sidebar's edge no longer stays orange, with its tooltip open, after the mouse has left it for the page.
