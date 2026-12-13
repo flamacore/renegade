@@ -351,7 +351,8 @@ body.strip.sidebar-hidden #strip { display: none; }
 
 /* Full screen: only the page. */
 body.fullscreen { grid-template-columns: 1fr; grid-template-rows: 1fr; }
-body.fullscreen #sidebar, body.fullscreen #topbar { display: none; }
+body.fullscreen #sidebar, body.fullscreen #topbar, body.fullscreen #strip { display: none; }
+body.fullscreen #content { grid-column: 1; grid-row: 1; }
 
 /* Dragging a tab: the row dims; a line shows where it lands (before or after a row, the end of a
    list), a ring the tab it goes under. */
